@@ -1,0 +1,68 @@
+"""Local inference for the pretrained StaticKD IPTC news classifier."""
+
+import argparse
+import json
+import os
+from pathlib import Path
+
+import numpy as np
+from safetensors.numpy import load_file
+from tokenizers import Tokenizer
+
+ROOT = Path(__file__).resolve().parent.parent
+MODEL_ID = "obikastanya/statickd-iptc"
+REVISION = "b9b1ed572ff67995a43e2fd496e00f63f764156e"
+FILES = ("config.json", "model.safetensors", "tokenizer.json")
+
+
+def model_directory() -> Path:
+    return Path(os.environ.get("NEWS_MODEL_DIR", ROOT / "artifacts" / "statickd")).resolve()
+
+
+def is_configured(path: Path) -> bool:
+    return all((path / name).is_file() for name in FILES)
+
+
+class NewsClassifier:
+    """Mean-pool the published token logits, add bias and apply softmax."""
+
+    def __init__(self, path: Path):
+        config = json.loads((path / "config.json").read_text(encoding="utf-8"))
+        if config["model_type"] != "statickd" or config["variant"] != "full":
+            raise ValueError("Expected the full StaticKD model.")
+        weights = load_file(str(path / "model.safetensors"))
+        self.table = weights["token_table"]
+        self.bias = weights["bias"]
+        self.labels = [config["id2label"][str(i)] for i in range(config["num_labels"])]
+        if self.table.shape != (config["vocab_size"], len(self.labels)) or self.bias.shape != (len(self.labels),):
+            raise ValueError("Model dimensions do not match the configuration.")
+        self.tokenizer = Tokenizer.from_file(str(path / "tokenizer.json"))
+        self.unknown = self.tokenizer.token_to_id(config["tokenizer"]["unk_token"])
+        self.empty_id = int(config["tokenizer"]["empty_input_token_id"])
+        self.max_tokens = int(config["max_tokens"])
+
+    def predict(self, text: str) -> dict[str, float]:
+        ids = self.tokenizer.encode(text, add_special_tokens=False).ids[:self.max_tokens]
+        ids = [i for i in ids if i != self.unknown] or [self.empty_id]
+        logits = self.table[ids].mean(axis=0, dtype=np.float32) + self.bias
+        logits = logits.astype(np.float64)
+        values = np.exp(logits - logits.max())
+        return dict(zip(self.labels, (values / values.sum()).tolist()))
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Download the pinned StaticKD model.")
+    parser.add_argument("command", choices=["download"])
+    args = parser.parse_args()
+    if args.command == "download":
+        from huggingface_hub import snapshot_download
+        path = model_directory()
+        snapshot_download(MODEL_ID, revision=REVISION, local_dir=str(path),
+                          allow_patterns=[*FILES, "README.md"])
+        if not is_configured(path):
+            raise RuntimeError("The model download is incomplete.")
+        print(f"Model ready at {path}")
+
+
+if __name__ == "__main__":
+    main()

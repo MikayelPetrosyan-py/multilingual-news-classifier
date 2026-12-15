@@ -1,7 +1,10 @@
-venv/
 .venv/
+venv/
 __pycache__/
 *.py[cod]
+.pytest_cache/
 .ipynb_checkpoints/
 .env
-scraper.log
+artifacts/
+data/collected_*.csv
+*.log

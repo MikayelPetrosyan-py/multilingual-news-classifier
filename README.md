@@ -1,232 +1,89 @@
-Aravot News Classifier 🇦🇲
+# Multilingual News Classifier
 
-A Python and Machine Learning project that classifies Armenian news articles into three categories: Politics, Culture, and Sport. The project collects article data from Aravot.am, processes news text with TF-IDF, trains a Logistic Regression classifier, and provides a simple Armenian-language Flask web interface for predictions.
+Classify news articles by topic in English, Russian and Armenian. The application provides a responsive interface with light and dark themes, localized labels and a JSON API.
 
-Highlights
+The classifier uses the pretrained [StaticKD IPTC model](https://huggingface.co/obikastanya/statickd-iptc). It assigns one of 17 top-level IPTC topics using a compact, locally executed model. The model was distilled from a multilingual news classifier. No article text is sent to a remote inference service.
 
-Scrapes article titles, body text, category labels, URLs, and dates with Selenium.
+## Quick start
 
-Saves collected data to a CSV file.
+Use Python 3.11 and create a virtual environment.
 
-Cleans records and removes duplicate articles before model training.
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m newsdesk.model download
+.\.venv\Scripts\python.exe -m newsdesk.app
+```
 
-Uses TF-IDF to convert article text into numerical features.
+Open `http://127.0.0.1:5000`. On macOS or Linux, use `.venv/bin/python` in place of the Windows executable. If the project bundle already contains `artifacts/statickd/`, skip the download step.
 
-Trains a Logistic Regression text-classification model.
+The download uses a pinned Hugging Face revision. The model files are excluded from Git and are loaded on the first prediction. Set `NEWS_MODEL_DIR` to use a different local copy of the full StaticKD model.
 
-Evaluates the model on a held-out test set.
+## Using the interface
 
-Lets a user enter a headline and article text in a web form.
+Enter a headline, article text or both, then select **Classify article**. The result shows the leading topic and ranked scores. Expand the topic list to view all 17 scores.
 
-Shows the predicted category and estimated probabilities for all categories.
+The language selector changes the interface between English, Russian and Armenian. The theme button switches between light and dark mode. Both preferences are saved in the browser. The initial theme follows the operating system preference.
 
-Categories
+The model works best with news articles of sufficient length. Headlines and short texts can be less reliable. Scores are model estimates and have not been calibrated. The model always selects a topic, including for text outside the news domain.
 
-politics
+## JSON API
 
-culture
+Send a `POST` request to `/api/predict`. Supply `title`, `text` or both. The optional `language` field controls the language of display labels and accepts `en`, `ru` or `hy`.
 
-sport
+```json
+{
+  "title": "National team reaches tournament final",
+  "text": "The football team won its semifinal match.",
+  "language": "en"
+}
+```
 
-Tech stack
+The response contains the canonical `category`, localized `category_label` and a ranked `scores` array. Scores range from 0 to 1. The headline limit is 256 characters and the text limit is 20,000 characters. The model uses the first 1,024 tokens.
 
-Python
+`GET /health` returns the model configuration status. Invalid requests return 400, oversized requests return 413 and unavailable models return 503.
 
-pandas
+For a local WSGI server, use `waitress-serve --listen=127.0.0.1:8000 newsdesk.app:app` from the activated environment. Add HTTPS, authentication and rate limiting at the deployment boundary before exposing the service publicly.
 
-Selenium
+## Evaluation
 
-scikit-learn
+Run the evaluation command on a CSV with `title`, `text` and `category` columns. Category values must match the model's canonical IPTC labels. The aliases `culture` and `sports` are also accepted.
 
-TF-IDF
+```powershell
+.\.venv\Scripts\python.exe -m newsdesk.evaluate --data data/aravot_news.csv
+```
 
-Logistic Regression
+The original 189-article Armenian dataset produced 73.5% accuracy with the full 17-topic output. The source's `culture` label is mapped to the broader arts and culture topic. This small, single-publisher evaluation does not establish performance on other sources or languages. The nine built-in English, Russian and Armenian examples are smoke tests, and are not an independent benchmark. See `reports/` for the evaluation matrix.
 
-Flask
+For deployment, evaluate on representative, independently labeled articles for each language and topic.
 
-HTML / CSS
+## Tests
 
-Project structure
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pytest -q
+```
 
-Selenium/
-├── api.py
-├── main.py
-├── aravot_news.csv
-├── requirements.txt
-├── .gitignore
-├── README.md
-├── index.html
-└── Untitled.ipynb
+The integration test runs when the model is present. Unit tests work without downloading it.
 
-api.py currently contains the Flask application and the HTML template used by the interface. The scraper is in main.py.
+## Project layout
 
-Dataset
+```text
+newsdesk/          Inference, web application and evaluation
+  templates/       HTML interface
+  static/          Styles, theme and language controls
+data/              Original source dataset
+reports/           Recorded evaluation
+tests/             Unit and integration tests
+scripts/           Optional source collection
+docs/legacy/       Original notebook and screenshot
+artifacts/         Local model files, excluded from Git
+```
 
-The dataset used in the development run contained 189 articles:
+The optional source collector requires `requirements-collect.txt`. Review the publisher's terms and permissions before collecting or redistributing articles.
 
-Category
+## Model attribution
 
-Articles
+StaticKD is published by [obikastanya](https://huggingface.co/obikastanya/statickd-iptc) under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The model files are used unchanged. Its teacher is the [CLASSLA multilingual IPTC classifier](https://huggingface.co/classla/multilingual-IPTC-news-topic-classifier). See the model card for training details and limitations.
 
-Politics
-
-100
-
-Sport
-
-45
-
-Culture
-
-44
-
-Total
-
-189
-
-The counts can change when the scraper is run again. The dataset is small, and the categories are imbalanced, so results should be treated as preliminary.
-
-Model and evaluation
-
-The classifier combines the article headline and body text, transforms the combined text with TfidfVectorizer, and trains LogisticRegression(max_iter=1000).
-
-Best recorded Notebook result
-
-In the Jupyter Notebook run shown during development, the model achieved:
-
-Accuracy: 81.48%
-
-Test set: 27 articles
-
-Per-category metrics from that run:
-
-Category
-
-Precision
-
-Recall
-
-F1-score
-
-Support
-
-Culture
-
-0.88
-
-0.78
-
-0.82
-
-9
-
-Politics
-
-0.70
-
-0.78
-
-0.74
-
-9
-
-Sport
-
-0.89
-
-0.89
-
-0.89
-
-9
-
-Overall accuracy
-
-
-
-
-
-0.81
-
-27
-
-Macro average
-
-0.82
-
-0.81
-
-0.82
-
-27
-
-Weighted average
-
-0.82
-
-0.81
-
-0.82
-
-27
-
-This is the best result recorded so far in the Notebook. It is a preliminary score on a small test set, not a guarantee of performance on future news articles.
-
-Important evaluation note
-
-The API's evaluation run previously reported 71.05% accuracy on 38 test articles. That run used a different dataset split, so its score is not directly comparable to the Notebook's 81.48%. For a fair comparison, keep the same cleaned dataset, train/test split, random state, and preprocessing steps when comparing models.
-
-Installation
-
-Use Python 3.10 or newer as a starting point. From the project directory, install the dependencies:
-
-pip install -r requirements.txt
-
-Run the web app
-
-Ensure aravot_news.csv is located in the same directory as api.py, then run:
-
-python api.py
-
-Open the local address in your browser:
-
-http://127.0.0.1:5000
-
-Enter a news headline and article text, then click Դասակարգել. The page displays the predicted category and the model's estimated probabilities.
-
-The model is trained when the application starts, so startup may take a little time.
-
-Collect news data
-
-The Selenium scraper is in main.py. It is configured to target up to 100 articles per category.
-
-python main.py
-
-The scraper writes aravot_news.csv and logs its progress to scraper.log.
-
-Before collecting or publishing article text, review Aravot.am's terms of use and robots.txt, make requests responsibly, and verify that redistribution of the collected content is permitted.
-
-Limitations and future work
-
-The dataset is small and imbalanced.
-
-The current test sets contain relatively few examples, so a small number of predictions can significantly change the metrics.
-
-The model may not generalize well to all Armenian news articles.
-
-predict_proba() values are model-estimated probabilities and are not necessarily calibrated confidence values.
-
-Future improvements could include collecting more labeled articles, evaluating with stratified cross-validation, reviewing misclassified examples, tuning TF-IDF settings, and comparing Logistic Regression with Linear SVM.
-
-For public deployment, run Flask behind a production WSGI server and disable debug mode.
-
-Data and responsible use
-
-This project is intended for educational and experimental use. Before publishing aravot_news.csv or redistributing scraped article text, verify that you have permission and comply with the website's terms and applicable copyright rules. If permission is uncertain, publish the code and instructions for generating the dataset without including the scraped article text.
-
-License
-
-No license has been selected yet. Add a license only when you have decided how others may use, modify, and distribute this project.
-## Application Preview
-
-![Aravot News Classifier](screenshots/aravot-news-classifier.png)
+The original dataset was present in the source repository and comes from Aravot.am. The project is independent of the publisher. Verify rights before redistributing the article text.

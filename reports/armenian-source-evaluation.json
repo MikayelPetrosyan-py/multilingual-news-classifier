@@ -1,0 +1,209 @@
+{
+  "count": 189,
+  "accuracy": 0.7354497354497355,
+  "macro_f1_reference_classes": 0.8289835474419652,
+  "per_class": {
+    "arts, culture, entertainment and media": {
+      "support": 44,
+      "f1": 0.8045977011494253
+    },
+    "conflict, war and peace": {
+      "support": 0,
+      "f1": 0.0
+    },
+    "crime, law and justice": {
+      "support": 0,
+      "f1": 0.0
+    },
+    "disaster, accident and emergency incident": {
+      "support": 0,
+      "f1": 0.0
+    },
+    "economy, business and finance": {
+      "support": 0,
+      "f1": 0.0
+    },
+    "human interest": {
+      "support": 0,
+      "f1": 0.0
+    },
+    "politics": {
+      "support": 100,
+      "f1": 0.7647058823529411
+    },
+    "religion": {
+      "support": 0,
+      "f1": 0.0
+    },
+    "science and technology": {
+      "support": 0,
+      "f1": 0.0
+    },
+    "sport": {
+      "support": 45,
+      "f1": 0.9176470588235294
+    },
+    "weather": {
+      "support": 0,
+      "f1": 0.0
+    }
+  },
+  "labels": [
+    "arts, culture, entertainment and media",
+    "conflict, war and peace",
+    "crime, law and justice",
+    "disaster, accident and emergency incident",
+    "economy, business and finance",
+    "human interest",
+    "politics",
+    "religion",
+    "science and technology",
+    "sport",
+    "weather"
+  ],
+  "confusion_matrix": [
+    [
+      35,
+      0,
+      0,
+      0,
+      0,
+      2,
+      4,
+      3,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      7,
+      3,
+      13,
+      1,
+      5,
+      0,
+      65,
+      2,
+      1,
+      1,
+      2
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      0,
+      0,
+      0,
+      0,
+      4,
+      1,
+      0,
+      0,
+      39,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  ]
+}

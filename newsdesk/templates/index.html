@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="{{ lang }}" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Multilingual News Classifier</title>
+  <script src="{{ url_for('static', filename='theme.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  {% set t = strings[lang] %}
+  <header class="topbar">
+    <div class="top-inner">
+      <a class="brand" href="/" aria-label="Multilingual News Classifier">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none"><path d="M6 8h20v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V8Z" stroke="currentColor" stroke-width="2"/><path d="M10 12h6v6h-6zM19 12h4M19 16h4M10 21h13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </span>
+        <span>Multilingual News <strong>Classifier</strong></span>
+      </a>
+      <div class="toolbar">
+        <form method="get" action="/" class="language-form">
+          <label class="sr-only" for="language" data-i18n="language">{{ t.language }}</label>
+          <select id="language" name="lang" aria-label="{{ t.language }}">
+            {% for code, name in languages.items() %}
+            <option value="{{ code }}" {% if code == lang %}selected{% endif %}>{{ name }}</option>
+            {% endfor %}
+          </select>
+          <noscript><button type="submit">Go</button></noscript>
+        </form>
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="{{ t.theme }}" title="{{ t.theme }}">
+          <svg class="moon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.5 14.1A8.5 8.5 0 0 1 9.9 3.5a8.5 8.5 0 1 0 10.6 10.6Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          <svg class="sun" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="intro">
+      <div class="eyebrow"><span></span><b data-i18n="workspace">{{ t.workspace }}</b></div>
+      <h1 data-i18n="heading">{{ t.heading }}</h1>
+      <p data-i18n="intro">{{ t.intro }}</p>
+    </section>
+    <div class="workspace">
+      <section class="card editor" aria-labelledby="input-heading">
+        <span class="step">01 / INPUT</span>
+        <h2 id="input-heading" data-i18n="input">{{ t.input }}</h2>
+        <form method="post" id="classify-form">
+          <input type="hidden" name="lang" id="form-language" value="{{ lang }}">
+          <label for="title" data-i18n="title">{{ t.title }}</label>
+          <input id="title" name="title" maxlength="256" placeholder="{{ t.title_hint }}" data-placeholder="title_hint" value="{{ title }}">
+          <label for="text" data-i18n="body">{{ t.body }}</label>
+          <textarea id="text" name="text" maxlength="20000" placeholder="{{ t.body_hint }}" data-placeholder="body_hint">{{ text }}</textarea>
+          <div class="form-foot">
+            <button type="button" id="example" class="secondary" data-i18n="example">{{ t.example }}</button>
+            <button type="submit" id="submit"><span data-i18n="classify">{{ t.classify }}</span><span aria-hidden="true">→</span></button>
+          </div>
+        </form>
+        {% if error %}<p class="error" role="alert" data-i18n="{{ error }}">{{ t[error] }}</p>{% endif %}
+        {% if not configured %}<p class="error" role="status" data-i18n="missing">{{ t.missing }}</p>{% endif %}
+      </section>
+      <section class="card result-card" aria-labelledby="output-heading" aria-live="polite">
+        <span class="step">02 / OUTPUT</span>
+        <h2 id="output-heading" data-i18n="output">{{ t.output }}</h2>
+        {% if result %}
+          <div class="winner">
+            <span data-i18n="top">{{ t.top }}</span>
+            <strong data-topic="{{ result.category }}">{{ result.category_label }}</strong>
+          </div>
+          <h3 data-i18n="scores">{{ t.scores }}</h3>
+          <div class="scores">
+            {% for item in result.scores[:5] %}
+            <div class="score">
+              <div><span data-topic="{{ item.category }}">{{ item.label }}</span><b>{{ '%.1f'|format(item.score * 100) }}%</b></div>
+              <progress value="{{ item.score }}" max="1" aria-label="{{ item.label }}"></progress>
+            </div>
+            {% endfor %}
+            <details>
+              <summary data-i18n="all">{{ t.all }}</summary>
+              {% for item in result.scores[5:] %}
+              <div class="score">
+                <div><span data-topic="{{ item.category }}">{{ item.label }}</span><b>{{ '%.1f'|format(item.score * 100) }}%</b></div>
+                <progress value="{{ item.score }}" max="1" aria-label="{{ item.label }}"></progress>
+              </div>
+              {% endfor %}
+            </details>
+          </div>
+          <p class="note" data-i18n="note">{{ t.note }}</p>
+        {% else %}
+          <div class="empty">
+            <span class="empty-icon" aria-hidden="true">≋</span>
+            <p data-i18n="empty">{{ t.empty }}</p>
+          </div>
+          <p class="note" data-i18n="note">{{ t.note }}</p>
+        {% endif %}
+      </section>
+    </div>
+  </main>
+  <footer>
+    <span data-i18n="footer">{{ t.footer }}</span>
+    <a href="https://huggingface.co/obikastanya/statickd-iptc" target="_blank" rel="noopener noreferrer">StaticKD · Model card ↗</a>
+  </footer>
+  <script type="application/json" id="locale-data">{{ locale_data|tojson }}</script>
+</body>
+</html>
