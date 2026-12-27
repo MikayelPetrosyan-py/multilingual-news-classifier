@@ -95,6 +95,19 @@ button:focus-visible, select:focus-visible, a:focus-visible {
 }
 .brand-mark svg { width: 29px; height: 29px; }
 .toolbar, .form-foot { display: flex; align-items: center; gap: 10px; }
+.account-nav { display: flex; align-items: center; gap: 12px; font-size: 13px; }
+.account-nav a, .text-button { color: var(--accent-text); text-decoration: none; font-weight: 650; }
+.account-button, .auth-submit {
+  padding: 9px 12px;
+  color: white !important;
+  background: var(--accent);
+  border: 0;
+  border-radius: 9px;
+  font-weight: 700;
+}
+.account-nav form { margin: 0; }
+.text-button { padding: 0; background: transparent; border: 0; }
+.account-email { color: var(--muted); max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .toolbar select, .theme-toggle, .secondary {
   color: var(--ink);
   background: var(--subtle);
@@ -130,6 +143,7 @@ h1 {
   letter-spacing: -2px;
 }
 .intro p { color: var(--muted); font-size: 18px; }
+.intro .usage-status { margin-top: 9px; font-size: 13px; }
 .workspace {
   display: grid;
   grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
@@ -216,6 +230,18 @@ progress::-moz-progress-bar { background: var(--accent); }
 summary { cursor: pointer; font-size: 14px; font-weight: 650; }
 .note, .error { margin-top: 14px; }
 .error { padding: 10px; color: var(--warning); background: var(--warning-bg); border-radius: 8px; }
+.error a { color: inherit; font-weight: 700; }
+.auth-shell { min-height: calc(100vh - 77px); display: grid; place-items: start center; padding: 64px 20px; }
+.auth-card { width: min(100%, 470px); }
+.auth-card h1 { margin: 8px 0 20px; font-size: 32px; letter-spacing: -1px; }
+.auth-card p { color: var(--muted); }
+.auth-card label { margin-top: 16px; }
+.auth-card input { margin-bottom: 0; }
+.field-hint { margin-top: 7px; font-size: 12px; }
+.auth-submit { width: 100%; margin-top: 20px; padding: 12px 16px; cursor: pointer; }
+.back-link { display: inline-block; margin-top: 20px; color: var(--accent-text); font-size: 13px; }
+.auth-card > p.error { color: var(--warning); }
+.flash { margin-bottom: 14px; padding: 10px; color: var(--accent-text); background: var(--accent-soft); border-radius: 8px; font-size: 14px; }
 footer {
   display: flex;
   justify-content: space-between;
@@ -231,6 +257,9 @@ footer a { color: var(--accent-text); }
   .shell { padding: 32px 16px; }
   .top-inner { padding: 10px 16px; }
   .brand { font-size: 15px; }
+  .toolbar { gap: 6px; }
+  .account-nav { gap: 7px; font-size: 12px; }
+  .account-email { display: none; }
   .brand-mark { width: 36px; height: 36px; flex-basis: 36px; }
   .card { padding: 20px; }
   textarea { min-height: 170px; }

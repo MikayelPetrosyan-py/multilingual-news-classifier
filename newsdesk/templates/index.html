@@ -33,6 +33,19 @@
           <svg class="moon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.5 14.1A8.5 8.5 0 0 1 9.9 3.5a8.5 8.5 0 1 0 10.6 10.6Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
           <svg class="sun" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
         </button>
+        <nav class="account-nav" aria-label="Account">
+          {% if user %}
+            <span class="account-email">{{ user.email }}</span>
+            <form method="post" action="{{ url_for('logout') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="lang" value="{{ lang }}">
+              <button type="submit" class="text-button" data-i18n="logout">{{ auth_strings[lang].logout }}</button>
+            </form>
+          {% else %}
+            <a href="{{ url_for('login', lang=lang) }}" data-i18n="login">{{ auth_strings[lang].login }}</a>
+            <a class="account-button" href="{{ url_for('register', lang=lang) }}" data-i18n="signup">{{ auth_strings[lang].signup }}</a>
+          {% endif %}
+        </nav>
       </div>
     </div>
   </header>
@@ -41,6 +54,11 @@
       <div class="eyebrow"><span></span><b data-i18n="workspace">{{ t.workspace }}</b></div>
       <h1 data-i18n="heading">{{ t.heading }}</h1>
       <p data-i18n="intro">{{ t.intro }}</p>
+      {% if user %}
+      <p class="usage-status" data-i18n="account_active" data-email="{{ user.email }}">{{ auth_strings[lang].account_active.format(email=user.email) }}</p>
+      {% else %}
+      <p class="usage-status" data-i18n="trial_left" data-count="{{ guest_remaining }}">{{ auth_strings[lang].trial_left.format(count=guest_remaining) }}</p>
+      {% endif %}
     </section>
     <div class="workspace">
       <section class="card editor" aria-labelledby="input-heading">
@@ -57,7 +75,9 @@
             <button type="submit" id="submit"><span data-i18n="classify">{{ t.classify }}</span><span aria-hidden="true">→</span></button>
           </div>
         </form>
-        {% if error %}<p class="error" role="alert" data-i18n="{{ error }}">{{ t[error] }}</p>{% endif %}
+        {% if error == 'trial_limit' %}
+          <p class="error" role="alert"><span data-i18n="trial_limit">{{ auth_strings[lang].trial_limit }}</span> <a href="{{ url_for('register', lang=lang) }}" data-i18n="signup">{{ auth_strings[lang].signup }}</a></p>
+        {% elif error %}<p class="error" role="alert" data-i18n="{{ error }}">{{ t[error] }}</p>{% endif %}
         {% if not configured %}<p class="error" role="status" data-i18n="missing">{{ t.missing }}</p>{% endif %}
       </section>
       <section class="card result-card" aria-labelledby="output-heading" aria-live="polite">

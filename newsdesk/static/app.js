@@ -26,7 +26,12 @@ function setLanguage(code) {
   themeButton.title = strings.theme;
   document.querySelectorAll('[data-i18n]').forEach(element => {
     const key = element.dataset.i18n;
-    if (strings[key]) element.textContent = strings[key];
+    if (strings[key]) {
+      let value = strings[key];
+      if (key === 'trial_left') value = value.replace('{count}', element.dataset.count || '0');
+      if (key === 'account_active') value = value.replace('{email}', element.dataset.email || '');
+      element.textContent = value;
+    }
   });
   document.querySelectorAll('[data-placeholder]').forEach(element => {
     element.placeholder = strings[element.dataset.placeholder] || '';

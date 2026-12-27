@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="{{ lang }}" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>{{ auth_strings[lang].signup if mode == 'register' else auth_strings[lang].login }} · Multilingual News Classifier</title>
+  <script src="{{ url_for('static', filename='theme.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body>
+  {% set a = auth_strings[lang] %}
+  <header class="topbar">
+    <div class="top-inner">
+      <a class="brand" href="{{ url_for('home', lang=lang) }}">Multilingual News <strong>Classifier</strong></a>
+      <nav class="account-nav">
+        {% if mode == 'register' %}<a href="{{ url_for('login', lang=lang) }}">{{ a.login }}</a>
+        {% else %}<a href="{{ url_for('register', lang=lang) }}">{{ a.signup }}</a>{% endif %}
+      </nav>
+    </div>
+  </header>
+  <main class="auth-shell">
+    <section class="card auth-card">
+      {% if mode == 'sent' %}
+        <span class="step">ACCOUNT</span>
+        <h1>{{ a.email_verification }}</h1>
+        <p>{{ a.verification_intro }}</p>
+      {% elif mode == 'invalid-link' %}
+        <span class="step">ACCOUNT</span>
+        <h1>{{ a.email_verification }}</h1>
+        <p class="error" role="alert">{{ a.invalid_link }}</p>
+      {% else %}
+        <span class="step">ACCOUNT</span>
+        <h1>{{ a.signup if mode == 'register' else a.login }}</h1>
+        {% for message in get_flashed_messages() %}<p class="flash" role="status">{{ message }}</p>{% endfor %}
+        <form method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="lang" value="{{ lang }}">
+          <label for="email">{{ a.email }}</label>
+          <input id="email" name="email" type="email" autocomplete="email" required maxlength="254" value="{{ email }}">
+          <label for="password">{{ a.password }}</label>
+          <input id="password" name="password" type="password" autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}" minlength="10" required>
+          {% if mode == 'register' %}
+            <p class="field-hint">{{ a.password_hint }}</p>
+            <label for="confirm_password">{{ a.confirm_password }}</label>
+            <input id="confirm_password" name="confirm_password" type="password" autocomplete="new-password" minlength="10" required>
+          {% endif %}
+          {% if error %}<p class="error" role="alert">{{ a[error] }}</p>{% endif %}
+          <button class="auth-submit" type="submit">{{ a.create_account if mode == 'register' else a.sign_in }}</button>
+        </form>
+      {% endif %}
+      <a class="back-link" href="{{ url_for('home', lang=lang) }}">{{ a.back_home }}</a>
+    </section>
+  </main>
+</body>
+</html>
