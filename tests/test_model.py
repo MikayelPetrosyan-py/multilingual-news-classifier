@@ -18,9 +18,10 @@ def test_static_pooling_and_unknown_tokens(tmp_path):
         "bias": np.array([0, 0], dtype=np.float32),
     }, str(tmp_path / "model.safetensors"))
     config = {
-        "model_type": "statickd", "variant": "full", "num_labels": 2, "vocab_size": 3,
+        "model_type": "statickd", "num_labels": 2, "vocab_size": 3,
         "id2label": {"0": "sport", "1": "politics"}, "max_tokens": 1024,
-        "tokenizer": {"unk_token": "[UNK]", "empty_input_token_id": 0},
+        "weights": {"file": "model.safetensors"},
+        "tokenizer": {"file": "tokenizer.json", "unk_token": "[UNK]", "empty_input_token_id": 0},
     }
     (tmp_path / "config.json").write_text(json.dumps(config), encoding="utf-8")
     assert is_configured(tmp_path)

@@ -35,6 +35,10 @@ STRINGS = {
         "invalid": "Enter a headline or article text.", "long": "The headline is limited to 256 characters and the article to 20,000.",
         "unavailable": "The model is unavailable. Check the model files and server logs.",
         "footer": "Multilingual news topic classification", "loading": "Classifying…",
+        "trial_left": "Guest checks remaining: {count} of 4.",
+        "trial_limit": "Your 4 guest checks are used. Create an account and verify your email to keep using the classifier.",
+        "signup": "Create account", "login": "Sign in", "logout": "Sign out",
+        "account_active": "Signed in as {email}. Your account has unlimited checks.",
     },
     "ru": {
         "workspace": "АНАЛИЗ НОВОСТЕЙ", "heading": "Классификация новостей",
@@ -48,6 +52,10 @@ STRINGS = {
         "invalid": "Введите заголовок или текст новости.", "long": "Заголовок ограничен 256 символами, текст — 20 000.",
         "unavailable": "Модель недоступна. Проверьте файлы и журналы сервера.",
         "footer": "Многоязычная классификация новостей", "loading": "Классификация…",
+        "trial_left": "Осталось проверок без регистрации: {count} из 4.",
+        "trial_limit": "Вы использовали 4 бесплатные проверки. Создайте аккаунт и подтвердите почту, чтобы продолжить.",
+        "signup": "Создать аккаунт", "login": "Войти", "logout": "Выйти",
+        "account_active": "Вы вошли как {email}. В аккаунте число проверок не ограничено.",
     },
     "hy": {
         "workspace": "ԼՈՒՐԵՐԻ ՎԵՐԼՈՒԾՈՒԹՅՈՒՆ", "heading": "Լուրերի դասակարգում",
@@ -61,6 +69,10 @@ STRINGS = {
         "invalid": "Մուտքագրեք վերնագիր կամ հոդվածի տեքստ։", "long": "Վերնագիրը սահմանափակված է 256, տեքստը՝ 20 000 նիշով։",
         "unavailable": "Մոդելն անհասանելի է։ Ստուգեք ֆայլերն ու սերվերի գրանցումները։",
         "footer": "Լուրերի բազմալեզու դասակարգում", "loading": "Դասակարգվում է…",
+        "trial_left": "Հյուրի փորձերից մնացել է {count}՝ 4-ից։",
+        "trial_limit": "Օգտագործել եք հյուրի 4 փորձերը։ Շարունակելու համար ստեղծեք հաշիվ և հաստատեք էլ․ փոստը։",
+        "signup": "Ստեղծել հաշիվ", "login": "Մուտք գործել", "logout": "Ելք",
+        "account_active": "Մուտք եք գործել որպես {email}։ Ձեր հաշվի փորձերը սահմանափակված չեն։",
     },
 }
 

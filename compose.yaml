@@ -1,0 +1,17 @@
+services:
+  news-classifier:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      APP_ENV: production
+      NEWS_DB_PATH: /data/newsdesk.sqlite3
+      COOKIE_SECURE: "1"
+      TRUSTED_PROXY_HOPS: "1"
+    ports:
+      - "127.0.0.1:${APP_PORT:-8000}:8000"
+    volumes:
+      - newsdesk-data:/data
+
+volumes:
+  newsdesk-data:

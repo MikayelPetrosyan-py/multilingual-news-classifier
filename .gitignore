@@ -8,3 +8,4 @@ __pycache__/
 artifacts/
 data/collected_*.csv
 *.log
+newsdesk.sqlite3*

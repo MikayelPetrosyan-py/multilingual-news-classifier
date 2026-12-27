@@ -43,7 +43,34 @@ The response contains the canonical `category`, localized `category_label` and a
 
 `GET /health` returns the model configuration status. Invalid requests return 400, oversized requests return 413 and unavailable models return 503.
 
-For a local WSGI server, use `waitress-serve --listen=127.0.0.1:8000 newsdesk.app:app` from the activated environment. Add HTTPS, authentication and rate limiting at the deployment boundary before exposing the service publicly.
+For a local WSGI server, use `waitress-serve --listen=127.0.0.1:8000 newsdesk.app:app` from the activated environment. The application includes email-verified accounts and a four-check guest quota. Put it behind HTTPS before exposing the service publicly.
+
+## Server deployment and accounts
+
+The Docker image installs the pinned model and runs the app with Waitress. Anonymous visitors can make four successful classifications per client IP. This quota is stored in SQLite and stays in effect until the database or secret key is replaced. Account holders have unlimited classifications. Registration asks for an email address and password, then sends a one-use verification link that expires after 24 hours. The SQLite database stores password hashes and verification-token hashes.
+
+On a Linux server with Docker Compose, copy `.env.example` to `.env`, set a strong `SECRET_KEY`, the public HTTPS address, and the SMTP settings for the mailbox that will send verification messages. Generate a secret with `python3 -c 'import secrets; print(secrets.token_urlsafe(48))'`. Keep `.env` private and out of Git. The app container listens only on host loopback so it can sit behind a trusted HTTPS reverse proxy.
+
+```sh
+cp .env.example .env
+docker compose up --build -d
+docker compose logs -f news-classifier
+```
+
+Point the server's existing HTTPS proxy at `http://127.0.0.1:8000`. Forward the original client address and protocol in `X-Forwarded-For` and `X-Forwarded-Proto`. The Compose configuration trusts one proxy hop, so keep port 8000 bound to loopback. Set `PUBLIC_BASE_URL` to the public HTTPS origin so account verification emails contain the correct link. `COOKIE_SECURE=1` is enabled in Compose. The named `newsdesk-data` volume preserves accounts and guest usage across container updates. Back up this volume as part of the server's normal database backup process.
+
+Example Nginx proxy location:
+
+```nginx
+location / {
+    proxy_pass http://127.0.0.1:8000;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+```
+
+Configure TLS on the proxy before making the service public. A valid SMTP host, sender address and credentials are required for sign-up. If verification emails cannot be sent, registration returns an error and does not activate the account.
 
 ## Evaluation
 
