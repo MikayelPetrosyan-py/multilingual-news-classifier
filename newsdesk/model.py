@@ -11,7 +11,7 @@ from tokenizers import Tokenizer
 
 ROOT = Path(__file__).resolve().parent.parent
 MODEL_ID = "obikastanya/statickd-iptc"
-REVISION = "b9b1ed572ff67995a43e2fd496e00f63f764156e"
+REVISION = "15363a80f9b99e9f3906b389a0ffc2f112e5dee6"
 FILES = ("config.json", "model.safetensors", "tokenizer.json")
 
 
@@ -28,22 +28,28 @@ class NewsClassifier:
 
     def __init__(self, path: Path):
         config = json.loads((path / "config.json").read_text(encoding="utf-8"))
-        if config["model_type"] != "statickd" or config["variant"] != "full":
-            raise ValueError("Expected the full StaticKD model.")
-        weights = load_file(str(path / "model.safetensors"))
+        if config.get("model_type") != "statickd":
+            raise ValueError("Expected a StaticKD model.")
+        weights_file = config.get("weights", {}).get("file", "model.safetensors")
+        tokenizer_config = config["tokenizer"]
+        tokenizer_file = tokenizer_config.get("file", "tokenizer.json")
+        weights = load_file(str(path / weights_file))
         self.table = weights["token_table"]
         self.bias = weights["bias"]
         self.labels = [config["id2label"][str(i)] for i in range(config["num_labels"])]
         if self.table.shape != (config["vocab_size"], len(self.labels)) or self.bias.shape != (len(self.labels),):
             raise ValueError("Model dimensions do not match the configuration.")
-        self.tokenizer = Tokenizer.from_file(str(path / "tokenizer.json"))
-        self.unknown = self.tokenizer.token_to_id(config["tokenizer"]["unk_token"])
-        self.empty_id = int(config["tokenizer"]["empty_input_token_id"])
+        self.tokenizer = Tokenizer.from_file(str(path / tokenizer_file))
+        unknown_token = tokenizer_config.get("unk_token")
+        self.unknown = self.tokenizer.token_to_id(unknown_token) if unknown_token else None
+        self.empty_id = int(tokenizer_config.get("empty_input_token_id", 0))
         self.max_tokens = int(config["max_tokens"])
 
     def predict(self, text: str) -> dict[str, float]:
         ids = self.tokenizer.encode(text, add_special_tokens=False).ids[:self.max_tokens]
-        ids = [i for i in ids if i != self.unknown] or [self.empty_id]
+        if self.unknown is not None:
+            ids = [i for i in ids if i != self.unknown]
+        ids = ids or [self.empty_id]
         logits = self.table[ids].mean(axis=0, dtype=np.float32) + self.bias
         logits = logits.astype(np.float64)
         values = np.exp(logits - logits.max())
