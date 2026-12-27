@@ -4,6 +4,12 @@ Classify news articles by topic in English, Russian and Armenian. The applicatio
 
 The classifier uses the pretrained [StaticKD IPTC model](https://huggingface.co/obikastanya/statickd-iptc). It assigns one of 17 top-level IPTC topics using a compact, locally executed model. The model was distilled from a multilingual news classifier. No article text is sent to a remote inference service.
 
+## Temporary demo
+
+[Open the temporary demo](https://allied-joins-trail-establish.trycloudflare.com).
+
+This demo is served from the project owner's local computer through a [Cloudflare Quick Tunnel](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/). It is available only while the computer and tunnel are running, and the URL can change after a restart. Requests travel through Cloudflare, while model inference runs locally. Do not submit confidential text. Guest access allows four successful checks per public IP. Email-based account registration is currently unavailable until SMTP delivery is configured.
+
 ## Quick start
 
 Use Python 3.11 and create a virtual environment.
